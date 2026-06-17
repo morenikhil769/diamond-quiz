@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering Diamonds Level 2 - Certification Portal</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #b59410;
+            --accent-hover: #94780b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #334155;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        header {
+            grid-column: 1 / -1;
+            background: var(--primary);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        header h1 {
+            color: #ffffff;
+            font-size: 2rem;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        .full-width-card {
+            grid-column: 1 / -1;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            max-width: 550px;
+            margin: 40px auto;
+            border-top: 4px solid var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .hidden { display: none !important; }
+
+        .sidebar {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            height: fit-content;
+        }
+
+        .sidebar h2 {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 8px;
+        }
+
+        .chapter-list { list-style: none; }
+
+        .chapter-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        .chapter-item.locked {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .chapter-item.unlocked {
+            background-color: var(--card-bg);
+            color: var(--text);
+        }
+
+        .chapter-item.unlocked:hover {
+            background-color: #fffbeb;
+            border-color: var(--accent);
+        }
+
+        .chapter-item.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .status-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-top: 4px;
+            font-weight: bold;
+        }
+
+        .status-badge.completed {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .quiz-area {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .quiz-header {
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-header h2 { color: var(--primary); }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--primary);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            padding: 14px 20px;
+            border-radius: 8px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent);
+            background-color: #fffbeb;
+        }
+
+        .option-btn.selected {
+            border-color: var(--accent);
+            background-color: #fef3c7;
+            font-weight: 600;
+        }
+
+        .screen-layout {
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        .code-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 12px;
+            font-size: 1.1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .code-input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-weight: 500;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .quiz-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid var(--bg);
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-primary:disabled {
+            background-color: var(--border);
+            cursor: not-allowed;
+        }
+
+        .score-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+
+        .score-table th, .score-table td {
+            padding: 12px 15px;
+            border: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .score-table th { background-color: #f1f5f9; }
+
+        .meta-box {
+            background: #f8fafc;
+            border: 1px dashed var(--border);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .reset-btn {
+            margin-top: 20px;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .reset-btn:hover { color: var(--danger); border-color: var(--danger); }
+
+        /* Admin Section Styling */
+        .admin-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed var(--border);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Mastering Diamonds Level 2</h1>
+        <p>Retail Consultant Certification Program</p>
+        <button id="topResetBtn" class="reset-btn hidden" style="color:white; border-color:#475569;" onclick="resetProgress()">Reset Application</button>
+    </header>
+
+    <!-- Page 1: Comprehensive User Registration View -->
+    <div id="registrationView" class="full-width-card">
+        <h2 style="margin-bottom: 20px; color: var(--primary); text-align: center;">Consultant Sign-In</h2>
+        <div class="form-group">
+            <label for="userName">Associate Full Name</label>
+            <input type="text" id="userName" class="form-control" placeholder="John Doe">
+        </div>
+        <div class="form-group">
+            <label for="userPhone">Phone Number</label>
+            <input type="tel" id="userPhone" class="form-control" placeholder="e.g. +1 555-0199">
+        </div>
+        <div class="form-group">
+            <label for="storeCode">Store Code</label>
+            <input type="text" id="storeCode" class="form-control" placeholder="ST-1042">
+        </div>
+        <div class="form-group">
+            <label for="regionName">Store Region / Zone</label>
+            <input type="text" id="regionName" class="form-control" placeholder="North Region">
+        </div>
+        <div class="form-group">
+            <label for="trainingDate">Training Date</label>
+            <input type="date" id="trainingDate" class="form-control">
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="startQuizPortal()">Begin Assessment</button>
+
+        <!-- Excel Export / Admin Area -->
+        <div class="admin-section">
+            <button class="reset-btn" onclick="toggleAdminPanel()" style="font-size: 0.85rem;">🛠️ Show Data Export Tools</button>
+            <div id="adminPanel" class="hidden" style="margin-top: 15px; padding: 15px; background: #f1f5f9; border-radius: 8px; border: 1px solid var(--border);">
+                <p style="font-size: 0.85rem; margin-bottom: 10px; color: var(--text-muted);">Download stored attempts on this browser as an Excel spreadsheet (.csv)</p>
+                <button class="btn" style="background: #1e293b; color: white; padding: 8px 16px; font-size: 0.9rem;" onclick="exportToExcel()">📥 Download CSV for Excel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Page 2: Core Quiz View Content Grid -->
+    <aside id="sidebarView" class="sidebar hidden">
+        <h2>Modules Progress</h2>
+        <ul class="chapter-list" id="chapterList"></ul>
+    </aside>
+
+    <main id="quizAreaView" class="quiz-area hidden"></main>
+</div>
+
+<script>
+    const unlockCodes = {
+        1: "DIAMOND1", 2: "FOURCS2", 3: "CLARITY3", 4: "CUTSPARK4", 5: "RETAIL5",
+        6: "SALES6", 7: "TRUST7", 8: "FANCY8", 9: "SECURITY9", 10: "GRADUATE10"
+    };
+
+    const quizData = {
+        1: {
+            title: "Chapter 1: Diamond Material & Integrity",
+            questions: [
+                { q: "What is diamond made of?", a: ["Silicon", "Carbon", "Quartz", "Graphite"], correct: 1 },
+                { q: "Which property makes diamond suitable for cutting tools?", a: ["Color", "Transparency", "Hardness", "Fluorescence"], correct: 2 },
+                { q: "What is the hardest natural substance on Earth?", a: ["Sapphire", "Ruby", "Diamond", "Quartz"], correct: 2 },
+                { q: "The Four Cs of diamond grading are:", a: ["Carat, Cost, Clarity, Color", "Carat, Color, Clarity, Cut", "Cut, Color, Cost, Certification", "Carat, Certification, Cut, Clarity"], correct: 1 },
+                { q: "Carat is a measure of:", a: ["Size", "Weight", "Diameter", "Value"], correct: 1 }
+            ]
+        },
+        2: {
+            title: "Chapter 2: Color Metrics & Weight Definitions",
+            questions: [
+                { q: "One carat equals:", a: ["100 grams", "10 grams", "0.2 grams", "2 grams"], correct: 2 },
+                { q: "Which diamond color grade is considered colorless?", a: ["D", "G", "J", "M"], correct: 0 },
+                { q: "Which organization is known globally for industry diamond grading?", a: ["NASA", "GIA", "ISO", "BIS"], correct: 1 },
+                { q: "What does clarity refer to?", a: ["Diamond weight", "Diamond shape", "Internal and external characteristics", "Diamond color"], correct: 2 },
+                { q: "An internal characteristic is called a(n):", a: ["Scratch", "Inclusion", "Chip", "Facet"], correct: 1 }
+            ]
+        },
+        3: {
+            title: "Chapter 3: Clarity Architecture",
+            questions: [
+                { q: "An external characteristic is called a:", a: ["Inclusion", "Feather", "Blemish", "Crystal"], correct: 2 },
+                { q: "Which clarity grade is the highest among the following?", a: ["VS1", "IF", "SI1", "VVS2"], correct: 1 },
+                { q: "What affects a diamond's sparkle the most?", a: ["Color", "Clarity", "Cut", "Weight"], correct: 2 },
+                { q: "A well-cut diamond reflects:", a: ["Less light", "More light", "No light", "Colored light only"], correct: 1 },
+                { q: "Which diamond shape is the most popular globally?", a: ["Oval", "Princess", "Cushion", "Round Brilliant"], correct: 3 }
+            ]
+        },
+        4: {
+            title: "Chapter 4: Facets & Diamond Characteristics",
+            questions: [
+                { q: "What is a facet?", a: ["Inclusion", "Flat polished surface", "Color grade", "Diamond shape"], correct: 1 },
+                { q: "How many facets does a standard round brilliant diamond have?", a: ["25", "33", "57–58", "72"], correct: 2 },
+                { q: "What is fluorescence in a diamond?", a: ["Sparkle", "Glow under UV light", "Weight increase", "Surface polish"], correct: 1 },
+                { q: "What does 'D' color explicitly indicate?", a: ["Light Yellow", "Fancy Color", "Colorless", "Brown"], correct: 2 },
+                { q: "Which clarity grade comes directly after VVS2?", a: ["IF", "VS1", "FL", "SI1"], correct: 1 }
+            ]
+        },
+        5: {
+            title: "Chapter 5: Introduction to Diamond Retailing",
+            questions: [
+                { q: "The first step in a retail sale is:", a: ["Presenting products", "Closing the sale", "Greeting the customer", "Billing"], correct: 2 },
+                { q: "Open-ended questions help to:", a: ["End conversations", "Understand customer needs", "Increase price", "Reduce options"], correct: 1 },
+                { q: "Which question is open-ended?", a: ["Do you like diamonds?", "Is this for yourself?", "What type of jewelry are you looking for today?", "Do you want white gold?"], correct: 2 },
+                { q: "A customer's budget should be:", a: ["Ignored", "Assumed", "Understood respectfully", "Increased immediately"], correct: 2 },
+                { q: "Which factor is most important when recommending a diamond?", a: ["Sales target", "Customer's needs", "Store inventory only", "Personal preference"], correct: 1 }
+            ]
+        },
+        6: {
+            title: "Chapter 6: Upselling & Retail Presentation",
+            questions: [
+                { q: "Upselling means:", a: ["Selling a cheaper item", "Refusing discounts", "Suggesting a higher-value product", "Returning merchandise"], correct: 2 },
+                { q: "Cross-selling means:", a: ["Selling unrelated products", "Selling additional complementary products", "Exchanging items", "Repairing jewelry"], correct: 1 },
+                { q: "Why is extensive product knowledge crucial?", a: ["To impress colleagues", "To answer customer questions confidently", "To reduce inventory", "To avoid customers"], correct: 1 },
+                { q: "When handling diamond jewelry, staff should always:", a: ["Use bare hands only", "Handle carelessly", "Follow proper handling procedures", "Avoid showing products"], correct: 2 },
+                { q: "Customer objections should be:", a: ["Ignored", "Argued against", "Addressed professionally", "Avoided"], correct: 2 }
+            ]
+        },
+        7: {
+            title: "Chapter 7: Building Consumer Value & Trust",
+            questions: [
+                { q: "What builds customer trust?", a: ["Exaggerated claims", "Honest information", "Pressure selling", "Quick billing"], correct: 1 },
+                { q: "A diamond certificate provides:", a: ["Warranty only", "Grading information", "Purchase receipt", "Insurance"], correct: 1 },
+                { q: "Which is a benefit rather than a structural feature?", a: ["1-carat diamond", "VS clarity", "Easy-to-wear design", "Round shape"], correct: 2 },
+                { q: "Active listening helps to:", a: ["Increase confusion", "Understand customer requirements", "End sales quickly", "Avoid interaction"], correct: 1 },
+                { q: "What is the primary purpose of a product presentation?", a: ["To showcase value and suitability", "To reduce customer options", "To speed up billing", "To avoid questions"], correct: 0 }
+            ]
+        },
+        8: {
+            title: "Chapter 8: Visual Geometry & Anatomy",
+            questions: [
+                { q: "Which diamond shape appears larger visually for the exact same carat weight?", a: ["Oval", "Round", "Cushion", "Asscher"], correct: 0 },
+                { q: "Fancy color diamonds occur naturally in:", a: ["Only white", "Colors such as pink, blue, and yellow", "Black only", "Green only"], correct: 1 },
+                { q: "What does 'eye-clean' mean?", a: ["Visible inclusions", "No inclusions visible without magnification", "Perfect clarity", "Colorless diamond"], correct: 1 },
+                { q: "Which metal is commonly paired with luxury diamonds?", a: ["Copper", "Iron", "Gold", "Aluminum"], correct: 2 },
+                { q: "Engagement rings traditionally feature a:", a: ["Gemstone cluster only", "Diamond center stone", "Pearl center stone", "Silver coin"], correct: 1 }
+            ]
+        },
+        9: {
+            title: "Chapter 9: Overcoming Objections",
+            questions: [
+                { q: "Why do most customers buy diamond jewelry?", a: ["Fashion only", "Investment only", "Emotional and celebratory reasons", "Repair purposes"], correct: 2 },
+                { q: "What is the best response to a customer's concern about price?", a: ["'That's the final price.'", "Explain value and benefits.", "Ignore the concern.", "Show cheaper products immediately."], correct: 1 },
+                { q: "Which sales skill helps discover customer needs?", a: ["Storytelling", "Listening", "Billing", "Packaging"], correct: 1 },
+                { q: "Repeat customers are vital because:", a: ["They cost less to serve", "They contribute to long-term business growth", "They require less inventory", "They don't ask questions"], correct: 1 },
+                { q: "What fields should be verified before processing billing?", a: ["Product details", "Size", "Price", "All of the above"], correct: 3 }
+            ]
+        },
+        10: {
+            title: "Chapter 10: Retailing Excellence Mastery",
+            questions: [
+                { q: "Which grading report detail indicates mass weight?", a: ["Color", "Clarity", "Carat", "Polish"], correct: 2 },
+                { q: "Which of the Four Cs generally has the greatest impact on diamond brilliance?", a: ["Cut", "Color", "Clarity", "Carat"], correct: 0 },
+                { q: "A satisfied customer is highly likely to:", a: ["Return and recommend the store", "Stop shopping", "Avoid the brand", "Return products immediately"], correct: 0 },
+                { q: "Professional appearance of retail staff explicitly helps to:", a: ["Build confidence and trust", "Increase product weight", "Change diamond grading", "Reduce inventory"], correct: 0 },
+                { q: "The ultimate goal of diamond retailing is:", a: ["Selling the most expensive item", "Clearing inventory", "Creating customer satisfaction and long-term relationships", "Reducing product options"], correct: 2 }
+            ]
+        }
+    };
+
+    let currentChapter = 1;
+    let currentQuestionIdx = 0;
+    let chapterScore = 0;
+    let selectedAnswerIdx = null;
+    let consultantMeta = {};
+
+    let unlockedChapters = JSON.parse(localStorage.getItem('diaUnlockedChaps')) || [1];
+    let completedChapters = JSON.parse(localStorage.getItem('diaCompletedChaps')) || [];
+    let chapterScoresRecord = JSON.parse(localStorage.getItem('diaScoresRec')) || {};
+
+    function startQuizPortal() {
+        const name = document.getElementById('userName').value.trim();
+        const phone = document.getElementById('userPhone').value.trim();
+        const code = document.getElementById('storeCode').value.trim();
+        const region = document.getElementById('regionName').value.trim();
+        const date = document.getElementById('trainingDate').value;
+
+        if (!name || !phone || !code || !region || !date) {
+            alert("Please complete all fields to begin.");
+            return;
+        }
+
+        consultantMeta = { name, phone, code, region, date, startTime: new Date().toLocaleString(), status: "Started" };
+        localStorage.setItem('diaConsultant', JSON.stringify(consultantMeta));
+        
+        // Log to our persistent history database for sheet logging
+        saveAttemptToLog(consultantMeta);
+
+        document.getElementById('registrationView').classList.add('hidden');
+        document.getElementById('sidebarView').classList.remove('hidden');
+        document.getElementById('quizAreaView').classList.remove('hidden');
+        document.getElementById('topResetBtn').classList.remove('hidden');
+
+        initQuizLayout();
+    }
+
+    function saveAttemptToLog(data) {
+        let history = JSON.parse(localStorage.getItem('diaGlobalHistory')) || [];
+        // Prevent duplicate initial log entries if page reloads
+        let match = history.find(h => h.name === data.name && h.startTime === data.startTime);
+        if(!match) {
+            history.push(data);
+            localStorage.setItem('diaGlobalHistory', JSON.stringify(history));
+        }
+    }
+
+    function updateAttemptInLog(finalScore, percentage, breakdown) {
+        const current = JSON.parse(localStorage.getItem('diaConsultant'));
+        let history = JSON.parse(localStorage.getItem('diaGlobalHistory')) || [];
+        
+        let index = history.findIndex(h => h.name === current.name && h.startTime === current.startTime);
+        if (index !== -1) {
+            history[index].status = "Submitted Final";
+            history[index].endTime = new Date().toLocaleString();
+            history[index].finalScore = finalScore;
+            history[index].percentage = percentage;
+            history[index].breakdown = breakdown;
+            localStorage.setItem('diaGlobalHistory', JSON.stringify(history));
+        }
+    }
+
+    function initQuizLayout() {
+        renderSidebar();
+        if (completedChapters.includes(10)) {
+            renderFinalDashboard();
+        } else {
+            loadQuizState();
+        }
+    }
+
+    function renderSidebar() {
+        const sidebarEl = document.getElementById('chapterList');
+        sidebarEl.innerHTML = '';
+
+        for (let i = 1; i <= 10; i++) {
+            const li = document.createElement('li');
+            const isUnlocked = unlockedChapters.includes(i);
+            const isCompleted = completedChapters.includes(i);
+            
+            li.className = `chapter-item ${isUnlocked ? 'unlocked' : 'locked'} ${currentChapter === i && !completedChapters.includes(10) ? 'active' : ''}`;
+            
+            let statusBadge = '';
+            if (isCompleted) {
+                const score = chapterScoresRecord[i] || 0;
+                statusBadge = `<span class="status-badge completed">✓ Passed (${score}/5)</span>`;
+            } else if (!isUnlocked) {
+                statusBadge = '<span class="status-badge">🔒 Locked</span>';
+            } else {
+                statusBadge = '<span class="status-badge" style="background:#fef3c7; color:#92400e">⚡ Unlocked</span>';
+            }
+
+            li.innerHTML = `<span><strong>Mod ${i}</strong></span><span style="font-size:0.85rem; font-weight:normal;">${quizData[i].title.split(': ')[1]}</span> ${statusBadge}`;
+            
+            if (isUnlocked && !completedChapters.includes(10)) {
+                li.onclick = () => selectChapter(i);
+            }
+            sidebarEl.appendChild(li);
+        }
+    }
+
+    function selectChapter(chapNum) {
+        currentChapter = chapNum;
+        currentQuestionIdx = 0;
+        chapterScore = 0;
+        selectedAnswerIdx = null;
+        renderSidebar();
+        loadQuizState();
+    }
+
+    function restartChapterFromScratch(chapNum) {
+        currentQuestionIdx = 0;
+        chapterScore = 0;
+        selectedAnswerIdx = null;
+        loadQuizState();
+    }
+
+    function loadQuizState() {
+        const quizArea = document.getElementById('quizAreaView');
+        const chapter = quizData[currentChapter];
+        
+        if (currentQuestionIdx >= chapter.questions.length) {
+            evaluateChapterPerformance();
+            return;
+        }
+
+        const currentQuestion = chapter.questions[currentQuestionIdx];
+
+        quizArea.innerHTML = `
+            <div class="quiz-header">
+                <h2 style="font-size:1.4rem;">${chapter.title}</h2>
+                <p style="font-size:0.9rem;">Module Progression: Question ${currentQuestionIdx + 1} of 5</p>
+            </div>
+            <div class="question-text">${currentQuestion.q}</div>
+            <div class="options-container" id="optionsBlock"></div>
+            <div class="quiz-footer">
+                <span style="color:var(--text-muted); font-size:0.9rem;">Current correct items: ${chapterScore}</span>
+                <button class="btn btn-primary" id="actionBtn" onclick="nextQuestion()" disabled>Next Question</button>
+            </div>
+        `;
+
+        const optionsBlock = document.getElementById('optionsBlock');
+        currentQuestion.a.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.innerText = option;
+            button.onclick = () => {
+                selectedAnswerIdx = index;
+                document.querySelectorAll('.option-btn').forEach((b, idx) => {
+                    b.classList.toggle('selected', idx === index);
+                });
+                document.getElementById('actionBtn').disabled = false;
+            };
+            optionsBlock.appendChild(button);
+        });
+    }
+
+    function nextQuestion() {
+        const chapter = quizData[currentChapter];
+        const currentQuestion = chapter.questions[currentQuestionIdx];
+        
+        if (selectedAnswerIdx === currentQuestion.correct) {
+            chapterScore++;
+        }
+
+        currentQuestionIdx++;
+        selectedAnswerIdx = null;
+        loadQuizState();
+    }
+
+    function evaluateChapterPerformance() {
+        const quizArea = document.getElementById('quizAreaView');
+        const passed = (chapterScore >= 3);
+
+        if (passed) {
+            chapterScoresRecord[currentChapter] = chapterScore;
+            localStorage.setItem('diaScoresRec', JSON.stringify(chapterScoresRecord));
+
+            quizArea.innerHTML = `
+                <div class="screen-layout">
+                    <h3 style="color: var(--success); font-size:1.6rem;">🎉 Module Cleared! Score: ${chapterScore}/5</h3>
+                    <p style="margin: 15px 0; color: var(--text-muted);">Provide the secret verification passkey for Chapter ${currentChapter} to unlock the subsequent tier:</p>
+                    <input type="text" id="passkeyField" class="code-input" placeholder="ENTER CODE" autocomplete="off">
+                    <div id="errMessage" class="error-message">❌ Invalid authorization code. Please verify and retry.</div>
+                    <button class="btn btn-primary" onclick="verifyPasscode()">Verify & Unlock Next</button>
+                </div>
+            `;
+        } else {
+            quizArea.innerHTML = `
+                <div class="screen-layout">
+                    <h3 style="color: var(--danger); font-size:1.6rem;">❌ Module Target Not Met</h3>
+                    <p style="margin: 15px 0; font-size:1.1rem;">You scored <strong>${chapterScore}/5</strong>. A minimum passing score of <strong>3 out of 5</strong> is required to unlock the token.</p>
+                    <p style="margin-bottom: 20px; color: var(--text-muted);">You will now be redirected to the beginning of this module to try again.</p>
+                    <button class="btn btn-primary" onclick="restartChapterFromScratch(${currentChapter})">Restart From Question 1</button>
+                </div>
+            `;
+        }
+    }
+
+    function verifyPasscode() {
+        const userInput = document.getElementById('passkeyField').value.trim().toUpperCase();
+        const correctCode = unlockCodes[currentChapter];
+        const errMessage = document.getElementById('errMessage');
+
+        if (userInput === correctCode) {
+            if (!completedChapters.includes(currentChapter)) {
+                completedChapters.push(currentChapter);
+            }
+
+            if (currentChapter < 10 && !unlockedChapters.includes(currentChapter + 1)) {
+                unlockedChapters.push(currentChapter + 1);
+            }
+
+            localStorage.setItem('diaUnlockedChaps', JSON.stringify(unlockedChapters));
+            localStorage.setItem('diaCompletedChaps', JSON.stringify(completedChapters));
+            
+            renderSidebar();
+
+            if (currentChapter < 10) {
+                selectChapter(currentChapter + 1);
+            } else {
+                renderFinalDashboard();
+            }
+        } else {
+            errMessage.style.display = "block";
+        }
+    }
+
+    function renderFinalDashboard() {
+        const quizArea = document.getElementById('quizAreaView');
+        let absoluteTotalScore = 0;
+        const savedMeta = JSON.parse(localStorage.getItem('diaConsultant')) || consultantMeta;
+        
+        let reportRows = '';
+        let hiddenScoreString = '';
+        for (let i = 1; i <= 10; i++) {
+            const score = chapterScoresRecord[i] || 0;
+            absoluteTotalScore += score;
+            reportRows += `
+                <tr>
+                    <td><strong>Module ${i}</strong></td>
+                    <td>${quizData[i].title.split(': ')[1]}</td>
+                    <td><strong>${score} / 5</strong></td>
+                    <td style="color: var(--success); font-weight: bold;">Verified Clear</td>
+                </tr>
+            `;
+            hiddenScoreString += `Mod ${i}: ${score}-5 | `;
+        }
+
+        const percentage = ((absoluteTotalScore / 50) * 100).toFixed(1);
+        const attemptedDate = new Date().toLocaleString();
+
+        // Automatically update browser logs with completion status
+        updateAttemptInLog(`${absoluteTotalScore} / 50`, `${percentage}%`, hiddenScoreString);
+
+        quizArea.innerHTML = `
+            <div class="screen-layout" style="text-align: left;">
+                <h2 style="color: var(--primary); text-align: center; font-size:1.8rem; margin-bottom:5px;">🏆 Certification Report Card</h2>
+                <p style="text-align: center; margin-bottom: 25px; color: var(--text-muted);">Course Title: Mastering Diamonds Level 2</p>
+                
+                <div class="meta-box">
+                    <div><span style="color:var(--text-muted); font-size:0.85rem;">Consultant:</span><br><strong>${savedMeta.name || 'N/A'}</strong></div>
+                    <div><span style="color:var(--text-muted); font-size:0.85rem;">Phone Number:</span><br><strong>${savedMeta.phone || 'N/A'}</strong></div>
+                    <div><span style="color:var(--text-muted); font-size:0.85rem;">Store Code:</span><br><strong>${savedMeta.code || 'N/A'}</strong></div>
+                    <div><span style="color:var(--text-muted); font-size:0.85rem;">Region:</span><br><strong>${savedMeta.region || 'N/A'}</strong></div>
+                    <div style="grid-column: span 2;"><span style="color:var(--text-muted); font-size:0.85rem;">Training Date Selected:</span><br><strong>${savedMeta.date || 'N/A'}</strong></div>
+                </div>
+
+                <p style="margin-bottom: 15px; font-size:0.9rem; color:var(--text-muted);"><strong>Exam Completed At:</strong> ${attemptedDate}</p>
+
+                <table class="score-table">
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            <th>Topic Domain</th>
+                            <th>Score Log</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${reportRows}
+                    </tbody>
+                </table>
+                
+                <div style="text-align: center; border-top: 2px dashed var(--border); padding-top: 25px; margin-top:20px;">
+                    <div style="font-size:1.7rem; font-weight:bold; color:var(--primary);">Consolidated Score: ${absoluteTotalScore} / 50</div>
+                    <p style="font-size: 1.25rem; font-weight: 600; margin-top: 5px;">Overall Performance Rating: <span style="color: var(--success);">${percentage}%</span></p>
+                    
+                    <div style="margin-top: 25px; padding: 20px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;">
+                        <h4 style="color:#166534; margin-bottom:10px;">Submit Your Results</h4>
+                        <p style="font-size:0.85rem; color:#1e293b; margin-bottom:15px;">Click below to safely dispatch your performance metrics to management records.</p>
+                        <button id="submitDataBtn" class="btn btn-primary" style="background:#16a34a;" onclick="transmitResultsToDatabase('${attemptedDate}', '${absoluteTotalScore}', '${percentage}', '${hiddenScoreString}')">
+                            Submit Final Scorecard
+                        </button>
+                        <p id="submissionStatus" style="margin-top: 10px; font-weight: bold; display: none;"></p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function transmitResultsToDatabase(dateTime, calculatedScore, percentageValue, layoutScores) {
+        const savedMeta = JSON.parse(localStorage.getItem('diaConsultant')) || consultantMeta;
+        const submitBtn = document.getElementById('submitDataBtn');
+        const statusTxt = document.getElementById('submissionStatus');
+
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Transmitting Data...";
+
+        const payloadData = {
+            "Associate Name": savedMeta.name,
+            "Phone Number": savedMeta.phone,
+            "Store Code": savedMeta.code,
+            "Region/Zone": savedMeta.region,
+            "Assigned Training Date": savedMeta.date,
+            "Exam Attempt Completed": dateTime,
+            "Total Score": `${calculatedScore} / 50`,
+            "Percentage": `${percentageValue}%`,
+            "Breakdown Log": layoutScores
+        };
+
+        fetch('https://submit-form.com/Ypf2ruYy0', {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payloadData)
+        })
+        .then(response => {
+            if (response.ok) {
+                statusTxt.style.color = "var(--success)";
+                statusTxt.innerText = "✓ Score metrics filed successfully! Management has received your entry.";
+                submitBtn.innerText = "Results Submitted";
+            } else {
+                throw new Error("Server transmission mismatch rejected");
+            }
+        })
+        .catch(error => {
+            statusTxt.style.color = "var(--danger)";
+            statusTxt.innerText = "⚠️ Network delivery timeout. Please capture a screenshot of this dashboard and provide it to your manager.";
+            submitBtn.disabled = false;
+            submitBtn.innerText = "Retry Submission";
+        });
+        statusTxt.style.display = "block";
+    }
+
+    // Toggle Visibility of Export features
+    function toggleAdminPanel() {
+        const panel = document.getElementById('adminPanel');
+        panel.classList.toggle('hidden');
+    }
+
+    // Generate Excel CSV file programmatically
+    function exportToExcel() {
+        const history = JSON.parse(localStorage.getItem('diaGlobalHistory')) || [];
+        if (history.length === 0) {
+            alert("No logs found on this browser yet. Start or submit a form to generate log rows.");
+            return;
+        }
+
+        // CSV Headers config
+        const headers = ["Associate Name", "Phone Number", "Store Code", "Region/Zone", "Training Date", "Workflow Status", "Start Time Timestamp", "Completion Timestamp", "Total Score (Out of 50)", "Percentage Score", "Breakdown Details"];
+        
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; // Prepend BOM for correct Excel character handling
+        csvContent += headers.map(h => `"${h}"`).join(",") + "\n";
+
+        // Append Data matrix
+        history.forEach(row => {
+            const lineItem = [
+                row.name || "",
+                row.phone || "",
+                row.code || "",
+                row.region || "",
+                row.date || "",
+                row.status || "Started",
+                row.startTime || "",
+                row.endTime || "Not Finished Yet",
+                row.finalScore || "N/A",
+                row.percentage || "N/A",
+                row.breakdown || "N/A"
+            ];
+            csvContent += lineItem.map(val => `"${val.replace(/"/g, '""')}"`).join(",") + "\n";
+        });
+
+        // Anchor link execution for prompt file saving download
+        const encodedUri = encodeURI(csvContent);
+        const downloadLink = document.createElement("a");
+        downloadLink.setAttribute("href", encodedUri);
+        downloadLink.setAttribute("download", `Mastering_Diamonds_Report_${new Date().toISOString().slice(0,10)}.csv`);
+        document.body.appendChild(downloadLink);
+        
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    }
+
+    function resetProgress() {
+        if (confirm("Are you sure you want to completely clear your progress and return to the registration screen?")) {
+            localStorage.removeItem('diaConsultant');
+            localStorage.removeItem('diaUnlockedChaps');
+            localStorage.removeItem('diaCompletedChaps');
+            localStorage.removeItem('diaScoresRec');
+            
+            unlockedChapters = [1];
+            completedChapters = [];
+            chapterScoresRecord = {};
+            currentChapter = 1;
+            currentQuestionIdx = 0;
+            chapterScore = 0;
+            selectedAnswerIdx = null;
+
+            document.getElementById('registrationView').classList.remove('hidden');
+            document.getElementById('sidebarView').classList.add('hidden');
+            document.getElementById('quizAreaView').classList.add('hidden');
+            document.getElementById('topResetBtn').classList.add('hidden');
+            
+            document.getElementById('userName').value = '';
+            document.getElementById('userPhone').value = '';
+            document.getElementById('storeCode').value = '';
+            document.getElementById('regionName').value = '';
+            document.getElementById('trainingDate').value = '';
+        }
+    }
+
+    window.onload = function() {
+        const existingSession = localStorage.getItem('diaConsultant');
+        if (existingSession) {
+            consultantMeta = JSON.parse(existingSession);
+            document.getElementById('registrationView').classList.add('hidden');
+            document.getElementById('sidebarView').classList.remove('hidden');
+            document.getElementById('quizAreaView').classList.remove('hidden');
+            document.getElementById('topResetBtn').classList.remove('hidden');
+            initQuizLayout();
+        }
+    };
+</script>
+</body>
+</html>
